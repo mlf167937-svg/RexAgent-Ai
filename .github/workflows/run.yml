@@ -1,0 +1,101 @@
+name: Autonomous Coding Agent
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "prompt.txt"
+      - "workspace/**"
+      - "agent/**"
+      - ".github/workflows/run.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: autonomous-agent-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  agent:
+    # GitHub-hosted Ubuntu runner. Public repositories generally get more RAM
+    # than private repositories; see README for model-memory caveats.
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+
+    env:
+      OLLAMA_HOST: 127.0.0.1:11434
+      OLLAMA_MODEL: deepseek-coder:6.7b
+      OLLAMA_NUM_CTX: "4096"
+      AGENT_MAX_STEPS: "30"
+      AGENT_TOOL_TIMEOUT: "180"
+      AGENT_WORKDIR: ${{ github.workspace }}/agent-work
+      PYTHONUNBUFFERED: "1"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: agent/requirements.txt
+
+      - name: Install agent dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r agent/requirements.txt
+
+      - name: Install Ollama
+        run: |
+          curl -fsSL https://ollama.com/install.sh -o /tmp/ollama-install.sh
+          sh /tmp/ollama-install.sh
+          rm -f /tmp/ollama-install.sh
+
+      - name: Start Ollama
+        run: |
+          nohup ollama serve >/tmp/ollama.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:11434/api/tags >/dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Ollama did not start"
+          cat /tmp/ollama.log
+          exit 1
+
+      - name: Download DeepSeek Coder model
+        run: ollama pull "$OLLAMA_MODEL"
+
+      - name: Run autonomous agent
+        id: agent
+        run: python agent/main.py
+
+      - name: Upload AI explanation
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: penjelasan-ai
+          path: agent-work/output/penjelasan-ai.txt
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Upload coding/build ZIP
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hasil-build-atau-coding
+          path: agent-work/output/hasil-build-atau-coding.zip
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Show Ollama log on failure
+        if: failure()
+        run: |
+          echo "===== Ollama log ====="
+          tail -n 200 /tmp/ollama.log || true

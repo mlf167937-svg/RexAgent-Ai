@@ -1,0 +1,35 @@
+Kamu adalah coding agent untuk project yang diberikan.
+
+Tugas:
+1. Periksa seluruh struktur project dan pahami teknologi yang digunakan.
+2. Analisis kondisi kode sebelum mengubah apa pun.
+3. Kerjakan instruksi utama berikut:
+   [Coba gabungkan dan kirim hasilnya ke saya
+Jangan hapus fitur lama,
+ 
+Dan buat settingan resource packny jangan banyak
+Kannitu ada
+Fast loot only
+0.5 chunk
+Dll
+Nah buat hanya ada
+0.5Chunk Shiroko
+1Chunk Shiroko
+Sampe 4 chunk
+Dan ada
+0.5Chunk Elaina
+Sampe 4chunk
+
+Jangan hapus fitur lama
+
+dan jika ingin membaca file nya itu di workspace ada txt nah RexPack adalah resourcepack aku dan aku mau ngegabungin sama elaina bg tolong buat sebagus mungkin
+
+buat juga resourcepack ini ferformanya boost jadi walau uinya berat tapi kalo uinya ga kepake jangan di ini agar tidak memberatkana
+]
+4. Buat perubahan sekecil mungkin tetapi lengkap.
+5. Jalankan pemeriksaan atau test yang sesuai menggunakan tools yang tersedia.
+6. Jika test gagal, analisis penyebabnya dan perbaiki bila memungkinkan.
+7. Jangan mengarang hasil test. Laporkan semua keterbatasan.
+8. Selesaikan dengan ringkasan perubahan dan hasil pemeriksaan.
+
+Prioritaskan file project di dalam folder hasil ekstraksi ZIP. Jangan mengubah file agent atau workflow.
